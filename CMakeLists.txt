@@ -58,7 +58,12 @@ include(plugin_helper.cmake)
 
 # here is where you list your modules
 
-add_subdirectory(AdvancedPresetBrowser)
+add_subdirectory(AdvancedPresetBrowser16)
+add_subdirectory(PhaseRotatorFIR16)
+add_subdirectory(PhaseRotatorFIR9016)
+add_subdirectory(PhaseRotatorZeroLatency16)
+add_subdirectory(StrongestHarmonicEQ16)
+add_subdirectory(SubOctaver16)
 
 
 
