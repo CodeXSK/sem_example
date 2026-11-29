@@ -58,7 +58,7 @@ include(plugin_helper.cmake)
 
 # here is where you list your modules
 
-add_subdirectory(Vector_Modulation_System)
+add_subdirectory(AdvancedPresetBrowser)
 
 
 
