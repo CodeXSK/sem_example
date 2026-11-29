@@ -1,0 +1,2 @@
+Version 0.4.2 - Fixed Factory/User tabs
+Based on the original AdvancedPresetBrowser16.zip (20 pins). No XML or module ID changes. Factory is selected initially. User appears whenever supplied by the existing Item List. Both tabs are pinned above the multi-column content; wheel scroll affects only content. Switching tabs resets horizontal scroll. Nested categories and preset IDs are preserved. Connect Choice and Item List as before. Tested using GCC syntax check and four standalone tests against supplied SDK; Windows build and SynthEdit runtime not tested.
