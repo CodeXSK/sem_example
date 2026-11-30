@@ -40,6 +40,7 @@
       <Pin id="35" name="Show Check" datatype="bool" default="1" />
       <Pin id="36" name="Hide Emoji" datatype="bool" default="1" />
       <Pin id="37" name="Center Text" datatype="bool" default="0" />
+      <Pin id="38" name="Direction" datatype="int" default="0" />
     </GUI>
   </Plugin>
 </PluginList>

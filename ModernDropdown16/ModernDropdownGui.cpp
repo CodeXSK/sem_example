@@ -10,13 +10,13 @@ using namespace gmpi_gui;
 using namespace GmpiDrawing;
 
 class ModernDropdownGui final : public MpGuiGfxBase {
- IntGuiPin choice, layoutMode, maxRows, maxColumns;
+ IntGuiPin choice, layoutMode, maxRows, maxColumns, direction;
  StringGuiPin items, backgroundColor, borderColor, textColor, selectedColor, hoverColor, selectedText, headerColor, headerText, arrowColor, checkColor, scrollbarThumb, scrollbarTrack, disabledColor, groupColor, separatorColor, fontFamily;
  BoolGuiPin writable, greyed, showMenu, keepOpen, closeOnSelect, showHeader, showCheck, hideEmoji, centerText;
  FloatGuiPin rowHeight, columnWidth, fontSize, radius, opacity, backgroundOpacity, headerHeight, headerWidth;
  std::vector<dropdown::Entry> entries;
  int offset=0, hovered=-1; bool headerHovered=false, dragging=false, selecting=false; float grab=0;
- dropdown::Layout geom() {const auto r=getRect();return dropdown::layout(r.getWidth(),r.getHeight(),showHeader.getValue(),headerHeight.getValue(),headerWidth.getValue(),rowHeight.getValue(),columnWidth.getValue(),maxRows.getValue(),maxColumns.getValue(),layoutMode.getValue()==0,static_cast<int>(entries.size()),offset);}
+ dropdown::Layout geom() {const auto r=getRect();return dropdown::layout(r.getWidth(),r.getHeight(),showHeader.getValue(),headerHeight.getValue(),headerWidth.getValue(),rowHeight.getValue(),columnWidth.getValue(),maxRows.getValue(),maxColumns.getValue(),layoutMode.getValue()==0,static_cast<int>(entries.size()),offset,direction.getValue());}
  static Rect rect(dropdown::Box b){return Rect(b.x,b.y,b.x+b.w,b.y+b.h);}
  bool editable(){return writable.getValue()&&!greyed.getValue();}
  void repaint(){if(getGuiHost())invalidateRect();}
@@ -43,7 +43,7 @@ public:
  CB(8,layoutMode,refresh);CB(9,maxRows,refresh);CB(10,maxColumns,refresh);
  CB(11,rowHeight,refresh);CB(12,columnWidth,refresh);CB(13,fontSize,refresh);CB(14,radius,refresh);
  CB(15,opacity,refresh);CB(16,backgroundOpacity,refresh);CB(17,headerHeight,refresh);CB(18,headerWidth,refresh);
- CB(19,backgroundColor,refresh);CB(20,borderColor,refresh);CB(21,textColor,refresh);CB(22,selectedColor,refresh);CB(23,hoverColor,refresh);CB(24,selectedText,refresh);CB(25,headerColor,refresh);CB(26,headerText,refresh);CB(27,arrowColor,refresh);CB(28,checkColor,refresh);CB(29,scrollbarThumb,refresh);CB(30,scrollbarTrack,refresh);CB(31,disabledColor,refresh);CB(32,groupColor,refresh);CB(33,separatorColor,refresh);CB(34,fontFamily,refresh);CB(35,showCheck,refresh);CB(36,hideEmoji,refresh);CB(37,centerText,refresh);
+ CB(19,backgroundColor,refresh);CB(20,borderColor,refresh);CB(21,textColor,refresh);CB(22,selectedColor,refresh);CB(23,hoverColor,refresh);CB(24,selectedText,refresh);CB(25,headerColor,refresh);CB(26,headerText,refresh);CB(27,arrowColor,refresh);CB(28,checkColor,refresh);CB(29,scrollbarThumb,refresh);CB(30,scrollbarTrack,refresh);CB(31,disabledColor,refresh);CB(32,groupColor,refresh);CB(33,separatorColor,refresh);CB(34,fontFamily,refresh);CB(35,showCheck,refresh);CB(36,hideEmoji,refresh);CB(37,centerText,refresh);CB(38,direction,refresh);
 #undef PIN
 #undef CB
  }
@@ -56,7 +56,13 @@ public:
   auto family=presetUtf8(fontFamily.getValue());if(family.empty())family="Arial";auto tf=g.GetFactory().CreateTextFormat(dropdown::bounded(fontSize.getValue(),6,100,13),family.c_str());if(!tf.Get())return MP_OK;tf.SetParagraphAlignment(ParagraphAlignment::Center);tf.SetWordWrapping(WordWrapping::NoWrap);tf.SetTextAlignment(centerText.getValue()?TextAlignment::Center:TextAlignment::Leading);
   const int selected=selectedIndex();
   if(l.header.w>=4&&l.header.h>=4){auto b=l.header;auto outer=RoundedRect(Rect(b.x+0.5f,b.y+0.5f,b.x+b.w-0.5f,b.y+b.h-0.5f),rr(b));g.FillRoundedRectangle(outer,headerHovered&&editable()?over:head);g.DrawRoundedRectangle(outer,edge);
-   const float ax=b.x+b.w-12,ay=b.y+b.h/2; if(b.w>=26&&b.h>=12){float d=showMenu.getValue()?-1.f:1.f;g.DrawLine(ax-3,ay-1.5f*d,ax,ay+1.5f*d,arrow,1.3f);g.DrawLine(ax,ay+1.5f*d,ax+3,ay-1.5f*d,arrow,1.3f);}
+   const float ax=b.x+b.w-12,ay=b.y+b.h/2;
+   if(b.w>=26&&b.h>=12){
+    float dx=0,dy=1;switch(direction.getValue()){case 1:dy=-1;break;case 2:dx=-1;dy=0;break;case 3:dx=1;dy=0;break;default:break;}
+    if(showMenu.getValue()){dx=-dx;dy=-dy;}
+    const float tx=ax+1.5f*dx,ty=ay+1.5f*dy,bx=ax-1.5f*dx,by=ay-1.5f*dy;
+    g.DrawLine(bx-3*dy,by+3*dx,tx,ty,arrow,1.3f);g.DrawLine(tx,ty,bx+3*dy,by-3*dx,arrow,1.3f);
+   }
    if(b.w>34&&selected>=0)g.DrawTextU(label(entries[selected].name),tf,Rect(b.x+7,b.y,b.x+b.w-24,b.y+b.h),editable()?headText:disabled,(int32_t)DrawTextOptions::Clip);
   }
   if(!showMenu.getValue()||l.panel.w<4||l.panel.h<4)return MP_OK;

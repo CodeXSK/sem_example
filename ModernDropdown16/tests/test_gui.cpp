@@ -1,4 +1,4 @@
-// SDK integration test: real Toggle module, simulated GUI host pin routing.
+// SDK integration test: real dropdown module, simulated GUI host pin routing.
 #include "../ModernDropdownGui.cpp"
 #include <cassert>
 #include <limits>
@@ -42,4 +42,30 @@ int main(){
  h.update(3,true);m.onPointerDown(left,{20,70});assert(h.changes==2&&h.shown);h.update(3,false);h.update(4,false);h.update(7,false);assert(m.hitTest({10,10})==MP_UNHANDLED);
  h.update(4,true);h.list(L"A=1,B=1,----,C=4");m.onPointerDown(left,{20,10});assert(h.changes==2);m.onPointerDown(left,{20,95});assert(h.selected==4&&h.shown);
  h.update(9,1);h.list(L"A=0,B,C,D,E,F,G,H,I,J");h.update(0,0);m.onPointerDown(left,{80,173});assert(h.capture);m.onPointerMove(left,{170,173});m.onPointerUp(left,{170,173});assert(!h.capture);m.onPointerDown(left,{20,12});assert(h.selected==9);
+ // Upward direction: header stays at the bottom, only it is clickable when closed.
+ h.update(4,false);h.update(7,true);h.update(38,1);h.update(9,0);h.update(5,false);h.list(L"A=7,B=11,C=99");h.update(0,7);
+ assert(m.hitTest({20,10})==MP_UNHANDLED);assert(m.hitTest({20,165})==MP_OK);
+ m.onPointerDown(left,{20,165});assert(h.shown);m.onPointerDown(left,{20,48});assert(h.selected==11&&!h.shown);
+ // Upward scroll track stays above the bottom header and supports dragging.
+ h.update(5,true);h.update(9,1);h.list(L"A=0,B,C,D,E,F,G,H,I,J");h.update(0,0);m.onPointerDown(left,{20,165});assert(h.shown);
+ m.onPointerDown(left,{80,141});assert(h.capture);m.onPointerMove(left,{170,141});m.onPointerUp(left,{170,141});assert(!h.capture);m.onPointerDown(left,{20,12});assert(h.selected==9&&h.shown);
+ h.update(38,0);assert(m.hitTest({20,10})==MP_OK);
+ // Side directions, actual pin routing, clicks, both scrollbar axes and hidden hit areas.
+ assert(m.arrange({0,0,420,180})==MP_OK);h.update(18,150.f);
+ for(int dir:{2,3}){
+  h.update(4,false);h.update(38,dir);h.update(9,0);h.update(10,1);h.update(8,1);h.update(5,false);
+  h.list(L"A=7,B=11,C=99");h.update(0,7);
+  float hx=dir==2?280.f:10.f, px=dir==2?20.f:170.f;
+  assert(m.hitTest({px,10})==MP_UNHANDLED);assert(m.hitTest({hx,10})==MP_OK);
+  m.onPointerDown(left,{hx,10});assert(h.shown);m.onPointerDown(left,{px,48});assert(h.selected==11&&!h.shown);
+  h.update(5,true);h.list(L"A=0,B,C,D,E,F,G,H,I,J");h.update(0,0);m.onPointerDown(left,{hx,10});assert(h.shown);
+  float sx=dir==2?263.f:413.f;
+  m.onPointerDown(left,{sx,80});assert(h.capture);m.onPointerMove(left,{sx,175});m.onPointerUp(left,{sx,175});assert(!h.capture);
+  m.onPointerDown(left,{px,160});assert(h.selected==9&&h.shown);
+  h.update(8,0);h.update(9,1);h.update(10,0);h.update(0,0);
+  float tx=dir==2?130.f:280.f, end=dir==2?267.f:419.f;
+  m.onPointerDown(left,{tx,173});assert(h.capture);m.onPointerMove(left,{end,173});m.onPointerUp(left,{end,173});assert(!h.capture);m.onPointerDown(left,{px,12});assert(h.selected==9&&h.shown);
+  h.update(4,false);h.update(7,false);assert(m.hitTest({hx,10})==MP_UNHANDLED);h.update(7,true);
+ }
+
 }

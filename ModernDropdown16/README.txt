@@ -1,4 +1,4 @@
-Modern Dropdown 1.0.0 — SynthEdit 1.6 (source)
+Modern Dropdown 1.2.0 — SynthEdit 1.6 (source)
 Separate GMPI GUI module. Derived from the Advanced Preset Browser 0.4.15
 palette, bounded enum parser, Unicode/emoji display utilities and scroll
 interaction. The existing preset browser is not modified or included.
@@ -28,7 +28,23 @@ Show Header=1, Show Menu=0. Size the module in the GUI editor to include the
 header AND the desired expanded menu. Header Height/Width set the clickable
 header size; width=0 uses full module width. Click header to toggle open/closed.
 When closed only header area draws/accepts clicks. Place the control on top of
-other GUI controls. The dropdown expands down INSIDE the module bounds.
+other GUI controls. Direction=0 (Down, default): header at the top; panel below.
+Direction=1 (Up): header at the bottom; panel above.
+Direction=2 (Left): header at the upper right; panel to its left.
+Direction=3 (Right): header at the upper left; panel to its right.
+The header does not move when opening/closing. Invalid values fall back to
+Down. The arrow points toward the panel when closed and away when open.
+All four modes are INSIDE the reserved module bounds. For Up, align the
+module's bottom edge with the bottom of the desired header. For Left, align
+its right edge with the right edge of the desired header. For Right, align
+its left edge with the left edge of the desired header. In side modes,
+Header Width=0 automatically uses the smaller of half the module width and
+Column Width. Set an explicit Header Width for precise placement; leave
+sufficient width for the menu. Side panels use the full module height.
+Example side layout: module 340x240, Header Width=120, Header Height=28,
+Column Width=180, Layout Mode=1, Max Columns=1, Direction=2 or 3.
+Direction has no effect when Show Header=0; place the independent panel
+on the desired side of the external trigger yourself.
 Example: module 180x260, Header Height=28, Row Height=28, Column Width=180,
 Layout Mode=1, Max Columns=1, Max Rows=0, for a classic vertical dropdown.
 
@@ -71,7 +87,12 @@ Parser input limit 4M wchar_t and 65536 entries. Linux GCC and Clang C++17 synta
 checks with supplied SDK and simulated Windows small macro; model test with
 10000 randomized layouts, 3000 randomized parser inputs and Unicode; real GUI
 class test with simulated SDK pin routing, hit testing, capture and scrolling.
-Both test executables passed Clang ASan/UBSan. Graphics rendering itself and
+Both test executables passed Clang ASan/UBSan for 1.2. The 10000 randomized
+layouts exercise all four directions, with targeted side header/panel bounds,
+selection, reveal, scrollbar drag on both axes, tiny geometry and external
+trigger tests. GCC syntax with simulated Windows small macro also passed.
+All 39 XML pins and the module ID are unchanged from 1.1; Direction remains
+integer pin 38 with default 0. Graphics rendering itself and
 actual host lifecycle were not exercised. Native MSVC and Apple builds and
 SynthEdit/DAW runtime QA are still required before commercial release. Verify
 SDK licensing for your distribution separately. No guarantee of bug-free use.
