@@ -59,6 +59,7 @@ include(plugin_helper.cmake)
 # here is where you list your modules
 
 add_subdirectory(AdvancedPresetBrowser16)
+add_subdirectory(ModernDropdown16)
 
 
 
