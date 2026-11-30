@@ -1,0 +1,1 @@
+gmpi_plugin(PROJECT_NAME StrongestHarmonicEQGMPI16 HAS_DSP FORMATS_LIST GMPI SOURCE_FILES StrongestHarmonicEQ.cpp)

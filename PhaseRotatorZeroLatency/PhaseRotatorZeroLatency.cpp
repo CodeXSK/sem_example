@@ -2,7 +2,7 @@
 #define NOMINMAX
 #endif
 
-#include "mp_sdk_audio.h"
+#include "Processor.h"
 
 #include <algorithm>
 #include <cmath>
@@ -40,7 +40,7 @@ using namespace gmpi;
 // This remains a causal, frequency-dependent all-pass phase response.
 // There is no fixed sample-delay buffer and no reported latency.
 // -----------------------------------------------------------------------------
-class PhaseRotatorZeroLatency final : public MpBase2
+class PhaseRotatorZeroLatency final : public Processor
 {
     AudioInPin  pinAudioIn;   // XML pin 0
     AudioOutPin pinAudioOut;  // XML pin 1
@@ -50,14 +50,27 @@ public:
     PhaseRotatorZeroLatency()
     {
         // Pin initialization order MUST match the XML IDs.
-        initializePin(pinAudioIn);
-        initializePin(pinAudioOut);
-        initializePin(pinPhase);
+
+
+
+        setSubProcess(&PhaseRotatorZeroLatency::subProcess);
+    }
+
+    ReturnCode open(api::IUnknown* phost) override
+    {
+        const auto result = Processor::open(phost);
+        if (result != ReturnCode::Ok) return result;
+        const float rawRate = host->getSampleRate();
+        const float rate = std::isfinite(rawRate) && rawRate >= 8000.0f && rawRate <= 768000.0f ? rawRate : 44100.0f;
+        host->setLatency(0);
+        return result;
     }
 
     void onGraphStart() override
     {
-        sampleRate_ = getSampleRate();
+        Processor::onGraphStart();
+        setSubProcess(&PhaseRotatorZeroLatency::subProcess);
+        sampleRate_ = host->getSampleRate();
 
         if (!std::isfinite(sampleRate_)
             || sampleRate_ < kMinimumValidSampleRate
@@ -97,7 +110,7 @@ public:
         latticeState_ = 0.0f;
 
         // Explicitly report no fixed latency.
-        host.SetLatency(0);
+
 
         pinAudioOut.setStreaming(true);
 
@@ -415,6 +428,18 @@ namespace
 {
     // This ID MUST exactly match the XML Plugin id.
     auto registration =
-        Register<PhaseRotatorZeroLatency>::withId(
-            L"Pandocrator Phase Rotator Zero Latency SEM");
+        Register<PhaseRotatorZeroLatency>::withXml(R"XML(
+<Plugin id="Pandocrator Phase Rotator Zero Latency SEM GMPI16" name="All-pass 0 to -90 at 1k Zero Latency [GMPI16]" category="Pandocrator GMPI16">
+
+    <Audio>
+      <Pin id="0" name="Audio In" direction="in" datatype="float" rate="audio" />
+
+      <Pin id="1" name="Audio Out" direction="out" datatype="float" rate="audio" />
+
+      <Pin id="2" name="Phase" direction="in" datatype="float" default="0" metadata=",,1,0" />
+    </Audio>
+
+  </Plugin>
+
+)XML");
 }
