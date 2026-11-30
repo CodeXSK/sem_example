@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<PluginList>
+  <Plugin id="Pandocrator Modern Context Menu v03" name="Modern Context Menu v03" category="Pandocrator">
+    <GUI graphicsApi="GmpiGui">
+      <Pin id="0" name="Action" datatype="int" direction="out" />
+      <Pin id="1" name="Click Count" datatype="int" direction="out" />
+      <Pin id="2" name="Open" datatype="bool" direction="out" />
+      <Pin id="3" name="Menu Items" datatype="string" default="Settings|About|Close" />
+      <Pin id="4" name="Background RGB" datatype="int" default="1711137" />
+      <Pin id="5" name="Border RGB" datatype="int" default="4277581" />
+      <Pin id="6" name="Hover RGB" datatype="int" default="3160390" />
+      <Pin id="7" name="Text RGB" datatype="int" default="14804459" />
+      <Pin id="8" name="Opacity" datatype="float" default="1" />
+      <Pin id="9" name="Font Size" datatype="float" default="13" />
+      <Pin id="10" name="Menu Width" datatype="float" default="180" />
+      <Pin id="11" name="Row Height" datatype="float" default="28" />
+      <Pin id="12" name="Border Width" datatype="float" default="1" />
+      <Pin id="13" name="Show Test Area" datatype="bool" default="1" />
+    </GUI>
+  </Plugin>
+</PluginList>
