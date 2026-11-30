@@ -1,0 +1,10 @@
+Advanced Preset Browser 0.4.12 — Consistent Root Navigation
+Based on v0.4.11. This file supersedes the older drawer interaction instructions.
+
+Every root (Factory, User, explicitly identified expansion bank) has a synthetic All child, even if it has no other categories. All displays only that root's presets, including descendants. The All rows are UI-only and do not have preset IDs. A real direct child named All is displayed as All (category) to distinguish it. The original factory All key remains unchanged.
+
+Left 80% of a root row selects its All view without changing drawer state. Right 20% (arrow centered within it) toggles only the drawer, retaining the current list and horizontal position; sidebar offset may be clamped/revealed to keep the clicked root visible. Factory starts expanded, external drawers closed; at most one external drawer is expanded at once. All category rows and normal subcategories are selected on click. Collapsing a drawer does not replace the chosen view on subsequent same-ID notifications. External Choice changes follow the preset if it is not in the current view, without automatically expanding drawers. Initial restoration still attempts to reveal the host ID.
+
+No new pins, no changes to XML, Toggle bridge, preset parser, audio, bank identification, file handling, or host preset IDs. Keep the GUI-only Preset Browser Toggle wiring from v0.4.11 (see README_0411.txt). No XML bank loader is added; expansion roots still require the existing Bank naming convention/native bank marker.
+
+Validation: 12/12 portable tests compiled and ran using Clang C++17 with AddressSanitizer and UndefinedBehaviorSanitizer. Root tests cover All for Factory/User/expansion/flat expansion, real All name collisions, collapsed category retention, missing bank, external selection, and 80% hit-test boundaries at multiple widths. GUI translation unit passed GCC and Clang syntax checking against supplied SDK with simulated Windows small macro and NOMINMAX. Native Windows/macOS builds and actual host pointer events and DAW restore remain unverified. Keep v0.4.11 as backup and test both platforms before release.
