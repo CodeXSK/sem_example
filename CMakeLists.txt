@@ -58,7 +58,11 @@ include(plugin_helper.cmake)
 
 # here is where you list your modules
 
-add_subdirectory(ModernContextMenu)
-
-
+add_subdirectory(PhaseRotatorFIR)
+add_subdirectory(PhaseRotatorFIR90)
+add_subdirectory(PhaseRotatorZeroLatency)
+add_subdirectory(StrongestHarmonicEQ)
+add_subdirectory(SubOctaver)
+add_subdirectory(ModernDropdown16)
+add_subdirectory(AdvancedPresetBrowser16)
 
