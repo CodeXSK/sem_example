@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PluginList><Plugin id="Pandocrator Modern Context Menu v01" name="Modern Context Menu (Test)" category="Pandocrator" graphicsApi="GmpiGui"><GUI>
+<Pin id="0" name="Action" datatype="int" direction="out"/>
+<Pin id="1" name="Click Count" datatype="int" direction="out"/>
+<Pin id="2" name="Open" datatype="bool" direction="out"/>
+</GUI></Plugin></PluginList>
